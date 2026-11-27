@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SweetCrumbs - Dessert Ordering</title>
+<style>
+:root { --pink: #d63a7a; --cocoa: #4a2c2a; --cream: #fff4ee; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Georgia, serif; background: var(--cream); color: var(--cocoa); }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 6%; background: var(--cocoa); color: #fff; }
+nav { display: flex; gap: 20px; }
+nav a { color: #fff; text-decoration: none; }
+nav a:hover { color: #ffb3d1; }
+button { cursor: pointer; border: 0; border-radius: 20px; padding: 8px 16px; background: var(--pink); color: #fff; font: inherit; }
+button:hover { opacity: .85; }
+.hero { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #ffd6e7, #ffe9c7); }
+.hero h1 { font-size: clamp(26px, 5vw, 40px); margin-bottom: 10px; }
+.hero input { margin-top: 18px; width: 80%; max-width: 420px; padding: 12px 18px; border: 2px solid var(--pink); border-radius: 25px; outline: 0; }
+main, #about { padding: 40px 6%; }
+.tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+.tabs button { background: #fff; color: var(--pink); border: 2px solid var(--pink); }
+.tabs .on { background: var(--pink); color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px; }
+.card { background: #fff; border-radius: 14px; overflow: hidden; text-align: center; padding-bottom: 18px; box-shadow: 0 4px 12px #0002; transition: .3s; }
+.card:hover { transform: translateY(-6px); }
+.pic { font-size: 70px; padding: 30px 0; background: var(--bg); }
+.card h3 { margin: 12px 0 4px; }
+.card p { color: #8a6f6a; margin-bottom: 10px; }
+#none { text-align: center; }
+#about { text-align: center; background: #ffe9c7; }
+footer { background: var(--cocoa); color: #fff; text-align: center; padding: 22px; }
+@media (max-width: 600px) { header { flex-direction: column; } nav { gap: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h2>SweetCrumbs 🧁</h2>
+  <nav><a href="#menu">Menu</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  <button id="cartBtn">Cart: <b id="count">0</b></button>
+</header>
+<section class="hero">
+  <h1>Bake. Order. Enjoy.</h1>
+  <p>Fresh desserts delivered to your door.</p>
+  <input id="search" placeholder="Search desserts..." aria-label="Search desserts">
+</section>
+<main id="menu">
+  <div class="tabs">
+    <button class="on" data-t="all">All</button>
+    <button data-t="cake">Cakes</button>
+    <button data-t="ice">Ice Cream</button>
+    <button data-t="pastry">Pastries</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p id="none" hidden>No desserts found.</p>
+</main>
+<section id="about">
+  <h2>About Us</h2>
+  <p>SweetCrumbs brings the best cakes, ice creams and pastries to one place.</p>
+</section>
+<footer id="contact">© 2026 SweetCrumbs | hello@sweetcrumbs.example</footer>
+<script>
+const $ = id => document.getElementById(id);
+const items = [
+  ["Choco Lava Cake", "cake", "🍰", 199, "#ffd6e7"],
+  ["Red Velvet Slice", "cake", "🎂", 149, "#ffc9c9"],
+  ["Mango Gelato", "ice", "🍨", 129, "#ffe9a8"],
+  ["Pista Scoop", "ice", "🍦", 99, "#d8f5c8"],
+  ["Rose Kulfi", "ice", "🍧", 79, "#f9d0ec"],
+  ["Butter Croissant", "pastry", "🥐", 89, "#ffe0b2"],
+  ["Glazed Donut", "pastry", "🍩", 69, "#e6d5ff"],
+  ["Almond Cookie", "pastry", "🍪", 49, "#f3e0c7"]
+];
+let tab = "all", cart = 0;
+$("grid").innerHTML = items.map(([n, t, e, p, c]) =>
+  `<div class="card" data-t="${t}" data-n="${n.toLowerCase()}">
+    <div class="pic" style="--bg:${c}">${e}</div>
+    <h3>${n}</h3><p>₹${p}</p><button>Add to Cart</button>
+  </div>`).join("");
+function show() {
+  let found = 0;
+  document.querySelectorAll(".card").forEach(c => {
+    const ok = (tab === "all" || c.dataset.t === tab) && c.dataset.n.includes($("search").value.toLowerCase());
+    c.hidden = !ok;
+    found += ok;
+  });
+  $("none").hidden = found > 0;
+}
+$("search").oninput = show;
+document.querySelector(".tabs").onclick = e => {
+  if (!e.target.dataset.t) return;
+  tab = e.target.dataset.t;
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b === e.target));
+  show();
+};
+$("grid").onclick = e => {
+  if (e.target.tagName !== "BUTTON") return;
+  $("count").textContent = ++cart;
+  alert(e.target.parentElement.querySelector("h3").textContent + " added to your cart!");
+};
+$("cartBtn").onclick = () => alert("You have " + cart + " item(s) in your cart.");
+</script>
+</body>
+</html>
